@@ -130,9 +130,6 @@ tbl_regression(model_adj,
   bold_labels() 
 ```
 
-
-
-### Resultados (IMC)
 Para o IMC, trabalhadores individuais apresentaram valores significativamente menores em comparação aos cooperados. No modelo não ajustado, a diferença foi de −3,6 kg/m² (IC95%: −7,1 a −0,06; p=0,046). Após ajuste, a associação ficou mais forte, com diferença de −4,7 kg/m² (IC95%: −8,6 a −0,82; p=0,019). Isso sugere que, independentemente das variáveis sociodemográficas e clínicas incluídas no modelo, os trabalhadores individuais apresentaram menor IMC que os cooperados.
 
 ## Circunferencia Abdominal vs `funcao_trab` - Regressão linear sem ajuste
@@ -163,11 +160,6 @@ tbl_regression(model_adj,
   bold_p(t = 0.05) |>
   bold_labels() 
 ```
-
-
-
-
-
 
 Para a circunferência abdominal, houve associação significativa tanto no modelo não ajustado quanto no ajustado. Trabalhadores individuais apresentaram circunferência abdominal 12 cm menor em comparação aos cooperados no modelo bruto (IC95%: −20 a −3,3; p=0,008). Após ajuste, a diferença permaneceu significativa, com β=−12 cm (IC95%: −22 a −2,3; p=0,017).
 
@@ -201,14 +193,7 @@ tbl_regression(model_adj,
   bold_labels() 
 ```
 
-
-
-
-
-
 Para a relação cintura-altura (RCA), a associação foi limítrofe. No modelo não ajustado, trabalhadores individuais apresentaram RCA menor, com beta de −5,7 (IC95%: −12 a 0,21; p=0,059). No modelo ajustado, o resultado permaneceu semelhante: β=−5,8 (IC95%: −12 a 0,08; p=0,053). Apesar de não atingir significância estatística convencional, os resultados indicam uma tendência de menor adiposidade central entre trabalhadores individuais.
-
-
 
 ## Conclusões Parciais
 
