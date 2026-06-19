@@ -1,0 +1,219 @@
+---
+title: "Recladores vs. desfechos de saúde cardiometabólica - Regressões lineares"
+author: "Saulo Gil"
+date: "2026-06-19"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+	echo = TRUE,
+	message = FALSE,
+	warning = FALSE
+)
+```
+
+## Pacotes utilizados
+```{r warning=FALSE}
+library(dplyr)
+library(readxl)
+library(skimr)
+library(gtsummary)
+```
+
+## Carregar os dados
+Carrega planilha do excel com dados.
+
+```{r warning=FALSE}
+df <- 
+  read_excel("df.xlsx", col_types = c("text", 
+    "text", "numeric", "text", "text", "text", 
+    "text", "numeric", "text", "numeric", 
+    "text", "text", "text", "text", "text", 
+    "text", "text", "text", "text", "text", 
+    "text", "text", "text", "text", "text", 
+    "text", "text", "text", "numeric", "numeric", 
+    "numeric", "text", "text", "text", "numeric", 
+    "numeric", "numeric", "numeric", "numeric", 
+    "numeric", "numeric", "numeric", "numeric", 
+    "numeric", "numeric", "numeric", "numeric", 
+    "numeric", "numeric", "numeric", "numeric", 
+    "numeric", "numeric", "numeric", "numeric", 
+    "numeric", "numeric", "numeric", "numeric", 
+    "numeric", "numeric", "numeric", "numeric", 
+    "text", "numeric", "numeric", "text", 
+    "text", "text", "text", "numeric"))
+```
+
+## Estatísticas descritivas
+
+Verifica dados descritivos.
+
+```{r warning=FALSE, include=FALSE}
+skim(df)
+```
+## Ajustando dados categóricos
+
+```{r warning=FALSE}
+df <- 
+  df |>
+  mutate(
+    DM = as.factor(DM),
+    HAS = as.factor(HAS),
+    obesidade = as.factor(obesidade),
+    sexo = as.factor(sexo),
+    estado_civil = as.factor(estado_civil),
+    escolaridade = as.factor(escolaridade),
+    raca = as.factor(raca),
+    renda_mensal = as.factor(renda_mensal)
+  ) |> 
+  mutate(
+    estado_civil = case_when(estado_civil == "Separado" ~ "Divorciado",
+                             .default = estado_civil),
+    renda_mensal = case_when(renda_mensal == "faltou" ~ "1 a 3 salários mínimos",# Completei o missing usando o valor mais frequente
+                             .default = renda_mensal) 
+  ) |> 
+  mutate(renda_mensal = if_else(is.na(renda_mensal), "1 a 3 salários mínimos", renda_mensal))
+
+skim(df)
+
+```
+
+## Modelos - Regressão linear
+
+Os modelos são apresentados sem e com ajuste;
+
+Os ajustes foram:
+
+ - Idade como variável continua;
+ 
+ - sexo (feminino e masculino);
+ 
+ - estado cívil (Solteiro, Casado, Separado/Divorciado, Viúvo);
+ 
+ - raça (Amarelo, Branco, Pardo, Preto);
+ 
+ - Índice de massas corporal (IMC) como variável continua;
+ 
+ - Renda (sem renda, 1 a 3 salários mínimos e mais 3 salários);
+ 
+ - DM (Sim ou Não);
+ 
+ - HAS (Sim ou Não);
+
+## IMC vs `funcao_trab` - Regressão linear sem ajuste
+```{r warning=FALSE}
+model_crude <- lm(formula = imc ~ funcao_trab,
+                  data = df)
+
+tbl_regression(model_crude,
+               pvalue_fun = label_style_pvalue(digits = 3)) |> 
+  bold_p(t = 0.05) |>
+  bold_labels() 
+```
+
+## IMC vs `funcao_trab` - Regressão linear com ajuste
+```{r warning=FALSE}
+model_adj <- lm(formula = imc ~ funcao_trab + 
+                  idade +
+                  sexo + 
+                  estado_civil + 
+                  raca + 
+                  renda_mensal + 
+                  DM +  
+                  HAS,
+                data = df) 
+
+tbl_regression(model_adj,
+               pvalue_fun = label_style_pvalue(digits = 3)) |> 
+  bold_p(t = 0.05) |>
+  bold_labels() 
+```
+
+
+
+### Resultados (IMC)
+Para o IMC, trabalhadores individuais apresentaram valores significativamente menores em comparação aos cooperados. No modelo não ajustado, a diferença foi de −3,6 kg/m² (IC95%: −7,1 a −0,06; p=0,046). Após ajuste, a associação ficou mais forte, com diferença de −4,7 kg/m² (IC95%: −8,6 a −0,82; p=0,019). Isso sugere que, independentemente das variáveis sociodemográficas e clínicas incluídas no modelo, os trabalhadores individuais apresentaram menor IMC que os cooperados.
+
+## Circunferencia Abdominal vs `funcao_trab` - Regressão linear sem ajuste
+```{r warning=FALSE}
+model_crude <- lm(formula = circunferencia_abdominal ~ funcao_trab,
+                  data = df)
+
+tbl_regression(model_crude,
+               pvalue_fun = label_style_pvalue(digits = 3)) |> 
+  bold_p(t = 0.05) |>
+  bold_labels() 
+```
+
+## Circunferencia Abdominal vs `funcao_trab` - Regressão linear com ajuste
+```{r warning=FALSE}
+model_adj <- lm(formula = circunferencia_abdominal ~ funcao_trab + 
+                  idade +
+                  sexo + 
+                  estado_civil + 
+                  raca + 
+                  renda_mensal + 
+                  DM +  
+                  HAS,
+                data = df) 
+
+tbl_regression(model_adj,
+               pvalue_fun = label_style_pvalue(digits = 3)) |> 
+  bold_p(t = 0.05) |>
+  bold_labels() 
+```
+
+
+
+
+
+
+Para a circunferência abdominal, houve associação significativa tanto no modelo não ajustado quanto no ajustado. Trabalhadores individuais apresentaram circunferência abdominal 12 cm menor em comparação aos cooperados no modelo bruto (IC95%: −20 a −3,3; p=0,008). Após ajuste, a diferença permaneceu significativa, com β=−12 cm (IC95%: −22 a −2,3; p=0,017).
+
+
+## Relação cintur altura vs `funcao_trab` - Regressão linear sem ajuste
+```{r warning=FALSE}
+model_crude <- lm(formula = RCA ~ funcao_trab,
+                  data = df)
+
+tbl_regression(model_crude,
+               pvalue_fun = label_style_pvalue(digits = 3)) |> 
+  bold_p(t = 0.05) |>
+  bold_labels() 
+```
+
+## Relação cintur altura vs `funcao_trab` - Regressão linear com ajuste
+```{r warning=FALSE}
+model_adj <- lm(formula = RCA ~ funcao_trab + 
+                  idade +
+                  sexo + 
+                  estado_civil + 
+                  raca + 
+                  renda_mensal + 
+                  DM +  
+                  HAS,
+                data = df) 
+
+tbl_regression(model_adj,
+               pvalue_fun = label_style_pvalue(digits = 3)) |> 
+  bold_p(t = 0.05) |>
+  bold_labels() 
+```
+
+
+
+
+
+
+Para a relação cintura-altura (RCA), a associação foi limítrofe. No modelo não ajustado, trabalhadores individuais apresentaram RCA menor, com beta de −5,7 (IC95%: −12 a 0,21; p=0,059). No modelo ajustado, o resultado permaneceu semelhante: β=−5,8 (IC95%: −12 a 0,08; p=0,053). Apesar de não atingir significância estatística convencional, os resultados indicam uma tendência de menor adiposidade central entre trabalhadores individuais.
+
+
+
+## Conclusões Parciais
+
+Em geral, os resultados sugerem que a condição de trabalho esta significativamente associada a um perfil cardiometabólico mais favorável, especialmente em relação ao IMC e à circunferência abdominal.
+
+Os resultados indicam que trabalhadores individuais apresentaram menores indicadores escores de IMC e circunferência abdominal, quando comparados aos trabalhadores cooperados. 
+
+A associação com RCA foi semelhante em direção, mas ficou em nível limítrofe de significância estatística.
